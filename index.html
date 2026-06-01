@@ -52,7 +52,6 @@
             flex: 1;
             min-width: 150px;
         }
-        /* تصميم أسطر الأصناف الثابتة للإدخال اليومي */
         .item-input-row {
             display: grid;
             grid-template-columns: 2fr 2fr 2fr 2fr auto;
@@ -103,6 +102,8 @@
             width: 100%;
             overflow-x: auto;
             margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
         }
         table {
             width: 100%;
@@ -130,7 +131,6 @@
             display: none;
         }
 
-        /* تحسينات الشاشات الصغيرة للجوال */
         @media (max-width: 600px) {
             .item-input-row {
                 grid-template-columns: 1fr;
@@ -227,7 +227,6 @@
 </div>
 
 <script>
-    // تهيئة القوائم والبيانات من ذاكرة المتصفح
     let myCategories = JSON.parse(localStorage.getItem('fixedCategories')) || ["صنف 1", "صنف 2"];
     let inventoryData = JSON.parse(localStorage.getItem('dailyInventoryData')) || [];
 
@@ -241,7 +240,6 @@
         calculatePeriodSummary();
     };
 
-    // دالة إنشاء وعرض الأصناف الثابتة أمام المستخدم في لوحة الإدخال
     function renderItemsForm() {
         const formContainer = document.getElementById('dynamicItemsForm');
         formContainer.innerHTML = "";
@@ -273,7 +271,6 @@
         });
     }
 
-    // حساب الفرق المباشر واللحظي أثناء الكتابة داخل الأسطر
     function liveCalc(inputElem) {
         const row = inputElem.closest('.item-input-row');
         const sales = parseFloat(row.querySelector('.sales-input').value) || 0;
@@ -281,7 +278,6 @@
         row.querySelector('.diff-input').value = actual - sales;
     }
 
-    // إضافة صنف جديد وتثبيته في اللوحة أمام البقية
     function addNewCategory() {
         const catName = document.getElementById('newCategoryName').value.trim();
         if(!catName) { alert("يرجى كتابة اسم الصنف"); return; }
@@ -290,11 +286,9 @@
         myCategories.push(catName);
         localStorage.setItem('fixedCategories', JSON.stringify(myCategories));
         document.getElementById('newCategoryName').value = "";
-        
         renderItemsForm();
     }
 
-    // حذف صنف تماماً من اللوحة ومن ذاكرة الأجهزة
     function deleteCategory(index) {
         if(confirm(`هل أنتِ متأكدة من حذف صنف (${myCategories[index]}) من القائمة الثابتة؟`)) {
             myCategories.splice(index, 1);
@@ -303,7 +297,6 @@
         }
     }
 
-    // حفظ البيانات المدخلة في الأسطر الثابتة ونقلها للجدول التاريخي والذاكرة
     function saveDailyData() {
         const date = document.getElementById('docDate').value;
         const rows = document.querySelectorAll('.item-input-row');
@@ -315,7 +308,6 @@
             const actualVal = row.querySelector('.actual-input').value;
             const diff = parseFloat(row.querySelector('.diff-input').value) || 0;
 
-            // نقوم بحفظ السطر فقط إذا أدخلتِ فيه بيانات (مبيعات أو جرد)
             if(salesVal !== "" || actualVal !== "") {
                 const sales = parseFloat(salesVal) || 0;
                 const actual = parseFloat(actualVal) || 0;
@@ -335,7 +327,6 @@
         renderTable();
         calculatePeriodSummary();
         
-        // تفريغ حقول الإدخال لتجهيزها لليوم التالي
         rows.forEach(row => {
             row.querySelector('.sales-input').value = "";
             row.querySelector('.actual-input').value = "";
@@ -347,7 +338,6 @@
         setTimeout(() => alertBox.style.display = 'none', 3000);
     }
 
-    // عرض السجلات في الجدول التاريخي السفلي
     function renderTable() {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = "";
@@ -371,7 +361,6 @@
         });
     }
 
-    // حذف سجل تاريخي قديم من الجدول
     function deleteRecord(id) {
         inventoryData = inventoryData.filter(r => r.id !== id);
         localStorage.setItem('dailyInventoryData', JSON.stringify(inventoryData));
@@ -379,7 +368,6 @@
         calculatePeriodSummary();
     }
 
-    // حساب ملخص فترة محددة لجميع الأصناف المدخلة تاريخياً
     function calculatePeriodSummary() {
         const fromDate = document.getElementById('filterFrom').value;
         const toDate = document.getElementById('filterTo').value;
@@ -403,7 +391,6 @@
         sumDiffElem.style.color = totalDiff > 0 ? "green" : (totalDiff < 0 ? "red" : "#333");
     }
 
-    // تجهيز التقرير للإرسال بالبريد
     function sendEmailReport() {
         if(inventoryData.length === 0) { alert("لا توجد بيانات لإرسالها!"); return; }
         let emailContent = "تقرير المبيعات والجرد المحدث بالكامل:\n\n";
@@ -411,7 +398,7 @@
             emailContent += `${idx + 1}- التاريخ: ${r.date} | الصنف: ${r.item} | المبيعات: ${r.sales} | الفعلي: ${r.actual} | الفرق: ${r.diff}\n`;
         });
         console.log("التقرير جاهز للإرسال للإيميل:\n", emailContent);
-        alert("محاكاة: تم إرسال نسخة من البيانات المحدثة إلى الإيميل المرتبط!");
+        alert("تم تجهيز التقرير! لربطه الفعلي بإيميلك الشخصي مباشرة، تأكدي من إعداد مفاتيح EmailJS في السطر 150.");
     }
 </script>
 
