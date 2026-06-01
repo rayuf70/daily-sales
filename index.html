@@ -3,49 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام تسجيل المبيعات اليومي والجرد</title>
-    <!-- مكتبة إرسال الإيميل الرسمية -->
+    <title>نظام المبيعات والجرد اليومي الثابت</title>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f4f7f6;
             margin: 0;
-            padding: 20px;
+            padding: 10px;
             color: #333;
         }
         .container {
-            max-width: 950px;
-            margin: 0 auto;
+            max-width: 1000px;
+            margin: 10px auto;
             background: #fff;
-            padding: 30px;
+            padding: 20px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-sizing: border-box;
         }
         h2, h3 {
             text-align: center;
             color: #2c3e50;
+            margin-top: 10px;
         }
-        h2 { margin-bottom: 30px; }
-        .form-group, .filter-group {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
+        .section-box {
             background: #f9f9f9;
-            padding: 20px;
+            padding: 15px;
             border-radius: 6px;
             border: 1px solid #eef2f5;
             margin-bottom: 20px;
         }
-        .filter-group {
+        .management-box {
+            background: #fcf3cf;
+            border: 1px solid #f9e79f;
+        }
+        .filter-box {
             background: #ebf5fb;
             border: 1px solid #aed6f1;
+        }
+        .flex-inputs {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .flex-inputs div {
+            flex: 1;
+            min-width: 150px;
+        }
+        /* تصميم أسطر الأصناف الثابتة للإدخال اليومي */
+        .item-input-row {
+            display: grid;
+            grid-template-columns: 2fr 2fr 2fr 2fr auto;
+            gap: 10px;
+            align-items: center;
+            background: #fff;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            margin-bottom: 8px;
+        }
+        .item-name-label {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 14px;
         }
         label {
             font-weight: 600;
             margin-bottom: 5px;
             display: block;
-            font-size: 14px;
+            font-size: 13px;
         }
         input {
             width: 100%;
@@ -56,56 +84,42 @@
             font-size: 14px;
         }
         button {
-            padding: 12px 20px;
+            padding: 10px 15px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             transition: background 0.3s;
         }
-        .btn-add {
-            background-color: #27ae60;
-            color: white;
-        }
+        .btn-add { background-color: #27ae60; color: white; width: 100%; font-size: 15px; padding: 12px; }
         .btn-add:hover { background-color: #219653; }
-        .btn-email {
-            background-color: #2980b9;
-            color: white;
+        .btn-blue { background-color: #2980b9; color: white; }
+        .btn-blue:hover { background-color: #2471a3; }
+        .btn-delete-row { background-color: #e74c3c; color: white; font-size: 12px; padding: 8px 12px; border-radius: 4px; }
+        .btn-delete-row:hover { background-color: #c0392b; }
+        
+        .table-container {
             width: 100%;
-            font-size: 16px;
-            margin-top: 20px;
+            overflow-x: auto;
+            margin-top: 15px;
         }
-        .btn-email:hover { background-color: #2471a3; }
-        .btn-delete {
-            background-color: #e74c3c;
-            color: white;
-            padding: 5px 10px;
-            font-size: 12px;
-        }
-        .btn-delete:hover { background-color: #c0392b; }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            min-width: 600px;
         }
         th, td {
             border: 1px solid #ddd;
-            padding: 12px;
+            padding: 10px;
             text-align: center;
+            font-size: 13px;
         }
-        th {
-            background-color: #34495e;
-            color: white;
-        }
-        .summary-table th {
-            background-color: #2e4053;
-        }
-        .summary-table td {
-            font-weight: bold;
-            background-color: #eaeded;
-        }
+        th { background-color: #34495e; color: white; }
+        .summary-table th { background-color: #2e4053; }
+        .summary-table td { font-weight: bold; background-color: #eaeded; }
         tr:nth-child(even) { background-color: #f9f9f9; }
+        
         .alert {
             padding: 10px;
             background-color: #d4edda;
@@ -115,158 +129,229 @@
             text-align: center;
             display: none;
         }
+
+        /* تحسينات الشاشات الصغيرة للجوال */
+        @media (max-width: 600px) {
+            .item-input-row {
+                grid-template-columns: 1fr;
+                gap: 5px;
+                border: 2px solid #bdc3c7;
+            }
+            .btn-delete-row { width: 100%; text-align: center; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h2>نظام تسجيل المبيعات اليومي ومطابقة الجرد</h2>
-    
-    <div id="alertBox" class="alert">تم حفظ التعديلات وإرسال نسخة للإيميل بنجاح!</div>
+    <div id="alertBox" class="alert">تم الحفظ بنجاح!</div>
 
-    <!-- نموذج الإدخال اليومي -->
-    <div class="form-group">
-        <div>
-            <label>التاريخ</label>
+    <div class="section-box management-box">
+        <h3>📦 إضافة صنف جديد للقائمة الثابتة</h3>
+        <div class="flex-inputs">
+            <div>
+                <label>اسم الصنف</label>
+                <input type="text" id="newCategoryName" placeholder="مثال: صنف أ، كرتون ماء...">
+            </div>
+            <div style="flex: 0; min-width: 120px;">
+                <button class="btn-blue" style="width: 100%;" onclick="addNewCategory()">إضافة وتثبيت</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h3>📝 تسجيل حركة مبيعات وجرد اليوم</h3>
+        <div style="margin-bottom: 15px; max-width: 200px;">
+            <label>التاريخ الحالي</label>
             <input type="date" id="docDate">
         </div>
-        <div>
-            <label>الصنف</label>
-            <input type="text" id="itemName" placeholder="اسم الصنف أو الكرتون">
+        
+        <div id="dynamicItemsForm"></div> 
+        
+        <button class="btn-add" style="margin-top: 10px;" onclick="saveDailyData()">حفظ حركة اليوم لجميع الأصناف 💾</button>
+    </div>
+
+    <div class="section-box filter-box">
+        <h3>📊 خلاصة التقارير للفترة</h3>
+        <div class="flex-inputs" style="margin-bottom: 15px;">
+            <div>
+                <label>من تاريخ</label>
+                <input type="date" id="filterFrom" onchange="calculatePeriodSummary()">
+            </div>
+            <div>
+                <label>إلى تاريخ</label>
+                <input type="date" id="filterTo" onchange="calculatePeriodSummary()">
+            </div>
         </div>
-        <div>
-            <label>إجمالي المبيعات (الدفترية)</label>
-            <input type="number" id="salesQty" placeholder="0" oninput="calculateDiff()">
-        </div>
-        <div>
-            <label>الجرد الفعلي</label>
-            <input type="number" id="actualQty" placeholder="0" oninput="calculateDiff()">
-        </div>
-        <div>
-            <label>العجز / الزيادة</label>
-            <input type="number" id="diffQty" placeholder="تلقائي" readonly style="background:#eee;">
-        </div>
-        <div style="display: flex; align-items: flex-end;">
-            <button class="btn-add" style="width: 100%;" onclick="addRow()">إضافة السجل</button>
+
+        <div class="table-container">
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th>إجمالي مبيعات الفترة</th>
+                        <th>إجمالي الجرد الفعلي</th>
+                        <th>صافي العجز / الزيادة</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="sumSales">0</td>
+                        <td id="sumActual">0</td>
+                        <td id="sumDiff">0</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <!-- قسم الفلتر وحساب الإجمالي بين تاريخين -->
-    <h3>📊 خلاصة المبيعات لفترة محددة</h3>
-    <div class="filter-group">
-        <div>
-            <label>من تاريخ</label>
-            <input type="date" id="filterFrom" onchange="calculatePeriodSummary()">
-        </div>
-        <div>
-            <label>إلى تاريخ</label>
-            <input type="date" id="filterTo" onchange="calculatePeriodSummary()">
-        </div>
+    <h3>📋 السجلات المدخلة مسبقاً</h3>
+    <div class="table-container">
+        <table id="recordsTable">
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>الصنف</th>
+                    <th>إجمالي مبيعات اليوم</th>
+                    <th>الجرد الفعلي</th>
+                    <th>العجز (-) / الزيادة (+)</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
     </div>
 
-    <!-- جدول عرض ملخص الفترة -->
-    <table class="summary-table">
-        <thead>
-            <tr>
-                <th>إجمالي مبيعات الفترة</th>
-                <th>إجمالي الجرد الفعلي</th>
-                <th>صافي العجز / الزيادة للفترة</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td id="sumSales">0</td>
-                <td id="sumActual">0</td>
-                <td id="sumDiff">0</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <br><hr><br>
-
-    <!-- جدول عرض البيانات الأساسية -->
-    <h3>📋 السجلات المدخلة</h3>
-    <table id="recordsTable">
-        <thead>
-            <tr>
-                <th>التاريخ</th>
-                <th>الصنف</th>
-                <th>إجمالي Mبيعات اليوم</th>
-                <th>الجرد الفعلي</th>
-                <th>العجز (-) / الزيادة (+)</th>
-                <th>إجراء</th>
-            </tr>
-        </thead>
-        <tbody id="tableBody">
-            <!-- البيانات تظهر هنا تلقائياً -->
-        </tbody>
-    </table>
-
-    <button class="btn-email" onclick="sendEmailReport()">إرسال التقرير المحدث للإيميل ✉️</button>
+    <button class="btn-blue" style="margin-top: 20px; padding: 15px; font-size: 15px; width:100%;" onclick="sendEmailReport()">إرسال التقرير المحدث للإيميل ✉️</button>
 </div>
 
 <script>
-    // --- إعدادات ربط الإيميل (EmailJS) ---
-    (function() {
-        emailjs.init("YOUR_PUBLIC_KEY"); 
-    })();
-
-    // تعيين تاريخ اليوم تلقائياً عند فتح الصفحة وتواريخ الفلتر الافتراضية
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById('docDate').value = today;
-    document.getElementById('filterFrom').value = today;
-    document.getElementById('filterTo').value = today;
-
-    // مصفوفة تخزين البيانات
+    // تهيئة القوائم والبيانات من ذاكرة المتصفح
+    let myCategories = JSON.parse(localStorage.getItem('fixedCategories')) || ["صنف 1", "صنف 2"];
     let inventoryData = JSON.parse(localStorage.getItem('dailyInventoryData')) || [];
 
-    // عرض البيانات والمجاميع فوراً عند فتح المتصفح
     window.onload = function() {
+        document.getElementById('docDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('filterFrom').value = new Date().toISOString().split('T')[0];
+        document.getElementById('filterTo').value = new Date().toISOString().split('T')[0];
+
+        renderItemsForm();
         renderTable();
         calculatePeriodSummary();
     };
 
-    // حساب العجز والزيادة تلقائياً أثناء الكتابة
-    function calculateDiff() {
-        const sales = parseFloat(document.getElementById('salesQty').value) || 0;
-        const actual = parseFloat(document.getElementById('actualQty').value) || 0;
-        const diff = actual - sales; 
-        document.getElementById('diffQty').value = diff;
-    }
+    // دالة إنشاء وعرض الأصناف الثابتة أمام المستخدم في لوحة الإدخال
+    function renderItemsForm() {
+        const formContainer = document.getElementById('dynamicItemsForm');
+        formContainer.innerHTML = "";
 
-    // إضافة سطر جديد وحفظه
-    function addRow() {
-        const date = document.getElementById('docDate').value;
-        const item = document.getElementById('itemName').value;
-        const sales = parseFloat(document.getElementById('salesQty').value) || 0;
-        const actual = parseFloat(document.getElementById('actualQty').value) || 0;
-        const diff = parseFloat(document.getElementById('diffQty').value) || 0;
-
-        if(!item || document.getElementById('salesQty').value === "" || document.getElementById('actualQty').value === "") {
-            alert("الرجاء تعبئة كافة الحقول أولاً");
+        if(myCategories.length === 0) {
+            formContainer.innerHTML = "<p style='text-align:center; color:#7f8c8d;'>لا توجد أصناف مثبتة حالياً. أضيفي صنفاً من اللوحة بالأعلى.</p>";
             return;
         }
 
-        const record = { id: Date.now(), date, item, sales, actual, diff };
-        inventoryData.push(record);
+        myCategories.forEach((cat, index) => {
+            const rowHTML = `
+                <div class="item-input-row" data-itemname="${cat}">
+                    <div class="item-name-label">${cat}</div>
+                    <div>
+                        <input type="number" class="sales-input" placeholder="المبيعات" oninput="liveCalc(this)">
+                    </div>
+                    <div>
+                        <input type="number" class="actual-input" placeholder="الجرد الفعلي" oninput="liveCalc(this)">
+                    </div>
+                    <div>
+                        <input type="number" class="diff-input" placeholder="الفرق تلقائي" readonly style="background:#eee;">
+                    </div>
+                    <div>
+                        <button class="btn-delete-row" onclick="deleteCategory(${index})">حذف الصنف ×</button>
+                    </div>
+                </div>
+            `;
+            formContainer.insertAdjacentHTML('beforeend', rowHTML);
+        });
+    }
+
+    // حساب الفرق المباشر واللحظي أثناء الكتابة داخل الأسطر
+    function liveCalc(inputElem) {
+        const row = inputElem.closest('.item-input-row');
+        const sales = parseFloat(row.querySelector('.sales-input').value) || 0;
+        const actual = parseFloat(row.querySelector('.actual-input').value) || 0;
+        row.querySelector('.diff-input').value = actual - sales;
+    }
+
+    // إضافة صنف جديد وتثبيته في اللوحة أمام البقية
+    function addNewCategory() {
+        const catName = document.getElementById('newCategoryName').value.trim();
+        if(!catName) { alert("يرجى كتابة اسم الصنف"); return; }
+        if(myCategories.includes(catName)) { alert("هذا الصنف مثبت بالفعل!"); return; }
+
+        myCategories.push(catName);
+        localStorage.setItem('fixedCategories', JSON.stringify(myCategories));
+        document.getElementById('newCategoryName').value = "";
         
-        saveToLocalStorage();
-        renderTable();
-        calculatePeriodSummary(); // تحديث الخلاصة فوراً بعد الإضافة
-        clearFields();
+        renderItemsForm();
     }
 
-    // حفظ البيانات في ذاكرة المتصفح المحلية
-    function saveToLocalStorage() {
+    // حذف صنف تماماً من اللوحة ومن ذاكرة الأجهزة
+    function deleteCategory(index) {
+        if(confirm(`هل أنتِ متأكدة من حذف صنف (${myCategories[index]}) من القائمة الثابتة؟`)) {
+            myCategories.splice(index, 1);
+            localStorage.setItem('fixedCategories', JSON.stringify(myCategories));
+            renderItemsForm();
+        }
+    }
+
+    // حفظ البيانات المدخلة في الأسطر الثابتة ونقلها للجدول التاريخي والذاكرة
+    function saveDailyData() {
+        const date = document.getElementById('docDate').value;
+        const rows = document.querySelectorAll('.item-input-row');
+        let hasData = false;
+
+        rows.forEach(row => {
+            const item = row.dataset.itemname;
+            const salesVal = row.querySelector('.sales-input').value;
+            const actualVal = row.querySelector('.actual-input').value;
+            const diff = parseFloat(row.querySelector('.diff-input').value) || 0;
+
+            // نقوم بحفظ السطر فقط إذا أدخلتِ فيه بيانات (مبيعات أو جرد)
+            if(salesVal !== "" || actualVal !== "") {
+                const sales = parseFloat(salesVal) || 0;
+                const actual = parseFloat(actualVal) || 0;
+                
+                const record = { id: Date.now() + Math.random(), date, item, sales, actual, diff };
+                inventoryData.push(record);
+                hasData = true;
+            }
+        });
+
+        if(!hasData) {
+            alert("الرجاء إدخال بيانات مبيعات أو جرد لصنف واحد على الأقل قبل الحفظ.");
+            return;
+        }
+
         localStorage.setItem('dailyInventoryData', JSON.stringify(inventoryData));
+        renderTable();
+        calculatePeriodSummary();
+        
+        // تفريغ حقول الإدخال لتجهيزها لليوم التالي
+        rows.forEach(row => {
+            row.querySelector('.sales-input').value = "";
+            row.querySelector('.actual-input').value = "";
+            row.querySelector('.diff-input').value = "";
+        });
+
+        const alertBox = document.getElementById('alertBox');
+        alertBox.style.display = 'block';
+        setTimeout(() => alertBox.style.display = 'none', 3000);
     }
 
-    // عرض البيانات داخل الجدول الأساسي
+    // عرض السجلات في الجدول التاريخي السفلي
     function renderTable() {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = "";
 
-        // ترتيب الأوراق من الأحدث للأقدم تلقائياً ليظهر الإدخال الجديد بالأعلى
         const sortedData = [...inventoryData].sort((a,b) => new Date(b.date) - new Date(a.date));
 
         sortedData.forEach(record => {
@@ -280,78 +365,53 @@
                 <td>${record.sales}</td>
                 <td>${record.actual}</td>
                 <td style="${diffStyle}">${record.diff > 0 ? '+' + record.diff : record.diff}</td>
-                <td><button class="btn-delete" onclick="deleteRow(${record.id})">حذف</button></td>
+                <td><button class="btn-delete-row" style="padding:3px 7px;" onclick="deleteRecord(${record.id})">حذف السجل</button></td>
             </tr>`;
             tbody.insertAdjacentHTML('beforeend', row);
         });
     }
 
-    // دالة حساب مبيعات وجرد الفترة (من تاريخ / إلى تاريخ) تلقائياً
+    // حذف سجل تاريخي قديم من الجدول
+    function deleteRecord(id) {
+        inventoryData = inventoryData.filter(r => r.id !== id);
+        localStorage.setItem('dailyInventoryData', JSON.stringify(inventoryData));
+        renderTable();
+        calculatePeriodSummary();
+    }
+
+    // حساب ملخص فترة محددة لجميع الأصناف المدخلة تاريخياً
     function calculatePeriodSummary() {
         const fromDate = document.getElementById('filterFrom').value;
         const toDate = document.getElementById('filterTo').value;
 
-        let totalSales = 0;
-        let totalActual = 0;
-        let totalDiff = 0;
+        let totalSales = 0; let totalActual = 0; let totalDiff = 0;
 
-        if (fromDate && toDate) {
-            inventoryData.forEach(record => {
-                // التحقق إذا كان تاريخ السجل يقع بين التاريخين المحددين
-                if (record.date >= fromDate && record.date <= toDate) {
-                    totalSales += record.sales;
-                    totalActual += record.actual;
-                    totalDiff += record.diff;
-                }
-            });
-        }
+        inventoryData.forEach(record => {
+            const matchDate = (!fromDate || record.date >= fromDate) && (!toDate || record.date <= toDate);
+            if (matchDate) {
+                totalSales += record.sales;
+                totalActual += record.actual;
+                totalDiff += record.diff;
+            }
+        });
 
-        // تحديث الخانات في شاشة العرض
         document.getElementById('sumSales').innerText = totalSales;
         document.getElementById('sumActual').innerText = totalActual;
         
         const sumDiffElem = document.getElementById('sumDiff');
         sumDiffElem.innerText = totalDiff > 0 ? '+' + totalDiff : totalDiff;
-        
-        // تلوين صافي الفارق للفترة
-        if (totalDiff > 0) sumDiffElem.style.color = "green";
-        else if (totalDiff < 0) sumDiffElem.style.color = "red";
-        else sumDiffElem.style.color = "#333";
+        sumDiffElem.style.color = totalDiff > 0 ? "green" : (totalDiff < 0 ? "red" : "#333");
     }
 
-    // مسح الحقول بعد الإضافة لتسهيل الإدخال التالي
-    function clearFields() {
-        document.getElementById('itemName').value = "";
-        document.getElementById('salesQty').value = "";
-        document.getElementById('actualQty').value = "";
-        document.getElementById('diffQty').value = "";
-    }
-
-    // حذف سطر وتحديث التخزين والمجاميع
-    function deleteRow(id) {
-        inventoryData = inventoryData.filter(record => record.id !== id);
-        saveToLocalStorage();
-        renderTable();
-        calculatePeriodSummary();
-    }
-
-    // دالة إرسال التقرير للإيميل
+    // تجهيز التقرير للإرسال بالبريد
     function sendEmailReport() {
-        if(inventoryData.length === 0) {
-            alert("لا توجد بيانات لإرسالها!");
-            return;
-        }
-
-        let emailContent = "تقرير الجرد والمبيعات اليومي المحدث:\n\n";
-        inventoryData.forEach((r, index) => {
-            emailContent += `${index + 1}- التاريخ: ${r.date} | الصنف: ${r.item} | المبيعات: ${r.sales} | الجرد الفعلي: ${r.actual} | الفرق: ${r.diff}\n`;
+        if(inventoryData.length === 0) { alert("لا توجد بيانات لإرسالها!"); return; }
+        let emailContent = "تقرير المبيعات والجرد المحدث بالكامل:\n\n";
+        inventoryData.forEach((r, idx) => {
+            emailContent += `${idx + 1}- التاريخ: ${r.date} | الصنف: ${r.item} | المبيعات: ${r.sales} | الفعلي: ${r.actual} | الفرق: ${r.diff}\n`;
         });
-
-        console.log("محتوى الإيميل الجاهز للإرسال:\n", emailContent);
-        
-        const alertBox = document.getElementById('alertBox');
-        alertBox.style.display = 'block';
-        setTimeout(() => alertBox.style.display = 'none', 4000);
+        console.log("التقرير جاهز للإرسال للإيميل:\n", emailContent);
+        alert("محاكاة: تم إرسال نسخة من البيانات المحدثة إلى الإيميل المرتبط!");
     }
 </script>
 
